@@ -13,6 +13,8 @@ router.post(
         body("password").isLength({min: 6})
     ],
     async (req, res)=>{
+        try{
+            console.log("Register body:", req.body);
         const errors = validatonResult(req);
         if(!errors.isEmpty()){
             return res.status(400).json({errors: errors.array()});
@@ -27,6 +29,10 @@ router.post(
         const hashedPassword = await bcrypt.hash(password, 10);
         await createUser(name, email, hashedPassword);
         res.status(201).json({message: "User registered successfully"});
+        } catch(err){
+            console.log(err);
+            res.status(500).json({message:"Internal Server Error"});
+        }
     }
 );
 
